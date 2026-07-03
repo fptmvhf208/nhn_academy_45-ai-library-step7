@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 7 — 도서관 도우미 AI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/css/tabler.min.css">
+    <style>
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.85);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 2rem;
+        }
+        #loading-overlay.active { display: flex; }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 4px solid #e9ecef;
+            border-top-color: #206bc4;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <h3>AI가 답변을 생성 중입니다...</h3>
+    <p class="text-muted mb-0">보통 1~3분 소요됩니다. 창을 닫지 말고 기다려주세요.</p>
+    <p class="text-muted small mt-2">@Tool 오케스트레이션은 더 오래 걸릴 수 있습니다.</p>
+</div>
+
+<div class="page">
+    <div class="page-wrapper">
+        <div class="page-body">
+            <div class="container-xl py-4">
+                <h1 class="mb-2">Step 7 — LLM 오케스트레이션</h1>
+                <p class="text-muted mb-4" th:text="${modeLabel}">모드</p>
+
+                <div class="alert alert-info" role="alert">
+                    AI 응답은 <strong>즉시 나오지 않습니다</strong>. Ollama 서버 호출에 1~3분 걸릴 수 있어요.
+                    버튼을 여러 번 누르지 마세요.
+                </div>
+
+                <div class="btn-list mb-4">
+                    <a href="/ai-assistant" class="btn"
+                       th:classappend="${mode == 'assistant'} ? 'btn-primary' : 'btn-outline-primary'">
+                        단일 Agent (3 Functions) — 빠름
+                    </a>
+                    <a href="/ai-orchestrator" class="btn"
+                       th:classappend="${mode == 'orchestrator'} ? 'btn-primary' : 'btn-outline-primary'">
+                        @Tool 오케스트레이션 (11 Tools) — 느림
+                    </a>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form id="ask-form"
+                              th:action="${mode == 'orchestrator'} ? '/ai-orchestrator' : '/ai-assistant'"
+                              method="get">
+                            <label class="form-label">질문</label>
+                            <input class="form-control mb-3" name="question" th:value="${question}"
+                                   placeholder="예: 자바 책 3권 추천해줘" required>
+                            <button class="btn btn-primary" type="submit" id="submit-btn">AI에게 물어보기</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-success mb-3" th:if="${success}">
+                    <div class="card-header"><h3 class="card-title text-success">AI 응답</h3></div>
+                    <div class="card-body"><pre style="white-space: pre-wrap;" th:text="${answer}"></pre></div>
+                </div>
+
+                <div class="card border-danger mb-3" th:if="${error}">
+                    <div class="card-header"><h3 class="card-title text-danger">오류 / 안내</h3></div>
+                    <div class="card-body"><pre class="text-danger" style="white-space: pre-wrap;" th:text="${error}"></pre></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">테스트 예시</h3></div>
+                    <div class="card-body">
+                        <p><strong>단일 Agent (먼저 이걸로 테스트)</strong></p>
+                        <ul>
+                            <li>자바 책 3권 추천해줘</li>
+                            <li>이것이 자바다 책 리뷰도 알려줘</li>
+                        </ul>
+                        <p><strong>@Tool 오케스트레이션</strong></p>
+                        <ul class="mb-0">
+                            <li>토비의 스프링 광주에서 빌릴 수 있어?</li>
+                            <li>광주 남구 도서관에서 자바 책 빌릴 곳 알려줘</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('ask-form').addEventListener('submit', function () {
+        document.getElementById('loading-overlay').classList.add('active');
+        document.getElementById('submit-btn').disabled = true;
+    });
+</script>
+</body>
+</html>
